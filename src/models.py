@@ -19,6 +19,7 @@ class SourceType(str, Enum):
     OSSINSIGHT = "ossinsight"
     GDELT = "gdelt"
     GOOGLE_NEWS = "google_news"
+    KOL = "kol"
 
 
 class ContentItem(BaseModel):
@@ -303,6 +304,15 @@ class GoogleNewsConfig(BaseModel):
     category: Optional[str] = None
 
 
+class KolConfig(BaseModel):
+    """TradingAgents KOL SQLite source configuration."""
+
+    enabled: bool = True
+    db_path: Optional[str] = None
+    fetch_limit: int = 100
+    min_heat_score: float = 0.0
+
+
 class SourcesConfig(BaseModel):
     """All sources configuration."""
 
@@ -316,6 +326,7 @@ class SourcesConfig(BaseModel):
     ossinsight: OSSInsightConfig = Field(default_factory=OSSInsightConfig)
     gdelt: Optional[GDELTConfig] = None
     google_news: Optional[GoogleNewsConfig] = None
+    kol: Optional[KolConfig] = None
 
 
 class WebhookConfig(BaseModel):
