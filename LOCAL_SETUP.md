@@ -5,7 +5,7 @@ This folder is ready to run locally.
 ## What is already done
 
 - Repository cloned to this folder.
-- `uv` installed at `C:\Users\35230\.local\bin\uv.exe`.
+- `uv` installed and available on `PATH`.
 - Python dependencies installed into `.venv`.
 - `.env` created with secret placeholders.
 - `data/config.json` created with starter AI/news sources.

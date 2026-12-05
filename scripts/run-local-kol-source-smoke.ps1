@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $repoRoot
 
-$env:TRADINGAGENTS_KOL_DB_PATH = "C:\Users\35230\.tradingagents\kol\local_kol_radar.sqlite"
+$env:TRADINGAGENTS_KOL_DB_PATH = Join-Path $HOME ".tradingagents\kol\local_kol_radar.sqlite"
 $env:PYTHONIOENCODING = "utf-8"
 $env:PYTHONUTF8 = "1"
 

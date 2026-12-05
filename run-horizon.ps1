@@ -3,7 +3,10 @@ $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $repoRoot
 
-$env:Path = "C:\Users\35230\.local\bin;$env:Path"
+$uvCommand = Get-Command uv -ErrorAction SilentlyContinue
+if (-not $uvCommand) {
+    throw "uv was not found on PATH. Install uv or add it to PATH before running Horizon."
+}
 $env:PYTHONIOENCODING = "utf-8"
 $env:PYTHONUTF8 = "1"
 chcp 65001 > $null
@@ -23,7 +26,7 @@ if ($envText -match "(?m)^DEEPSEEK_API_KEY=\s*$") {
 
 uv run horizon --hours 24
 
-$digestDir = "C:\Users\35230\Documents\obsidian\AI行业财经日报"
+$digestDir = Join-Path $repoRoot "data\summaries"
 New-Item -ItemType Directory -Force -Path $digestDir | Out-Null
 
 $today = Get-Date -Format "yyyy-MM-dd"
