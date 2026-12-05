@@ -41,6 +41,12 @@
         "enabled": true
       }
     ],
+    "kol": {
+      "enabled": true,
+      "db_path": null,
+      "fetch_limit": 100,
+      "min_heat_score": 0.0
+    },
     "hackernews": {
       "enabled": true,
       "fetch_top_stories": 30,

@@ -81,6 +81,9 @@ class KolScraper(BaseScraper):
         published = self._coerce_datetime(self._get(row, "published_at", "created_at"))
         if published is None or published <= since_utc:
             return None
+        review_status = self._clean_text(self._get(row, "review_status"))
+        if review_status and review_status != "confirmed":
+            return None
 
         heat_score = self._coerce_float(self._get(row, "kol_heat_score", "heat_score"))
         if heat_score is not None and heat_score < self.kol_config.min_heat_score:
@@ -106,6 +109,9 @@ class KolScraper(BaseScraper):
         )
         author_score = self._coerce_float(self._get(row, "author_score"))
         extractor_version = self._clean_text(self._get(row, "extractor_version"))
+        price_at_post = self._coerce_float(self._get(row, "price_at_post"))
+        pct_chg_at_post = self._coerce_float(self._get(row, "pct_chg_at_post"))
+        finer_trace = self._json_object(self._get(row, "finer_trace_json"))
 
         title = self._build_title(stock_name, symbol, action, horizon)
         content = self._build_content(
@@ -121,6 +127,19 @@ class KolScraper(BaseScraper):
             "source_platform": platform,
             "extractor_version": extractor_version,
         }
+        if "price_at_post" in row.keys():
+            metadata.update(
+                {
+                    "price_at_post": price_at_post,
+                    "pct_chg_at_post": pct_chg_at_post,
+                    "snapshot_precision": self._clean_text(self._get(row, "snapshot_precision")) or "missing",
+                    "intent_id": self._clean_text(self._get(row, "intent_id")),
+                    "policy_id": self._clean_text(self._get(row, "policy_id")),
+                    "trade_action_id": self._clean_text(self._get(row, "trade_action_id")),
+                    "evidence_span_ids": _trace_evidence_ids(finer_trace),
+                    "finer_pipeline_status": finer_trace.get("status"),
+                }
+            )
 
         try:
             return ContentItem(
@@ -186,6 +205,17 @@ class KolScraper(BaseScraper):
             return None
 
     @staticmethod
+    def _json_object(value: Any) -> dict:
+        if not value:
+            return {}
+        try:
+            import json
+            decoded = json.loads(value) if isinstance(value, str) else value
+            return decoded if isinstance(decoded, dict) else {}
+        except (TypeError, ValueError):
+            return {}
+
+    @staticmethod
     def _coerce_datetime(value: Any) -> Optional[datetime]:
         if value is None:
             return None
@@ -208,3 +238,10 @@ class KolScraper(BaseScraper):
         if moment.tzinfo is None:
             return moment.replace(tzinfo=timezone.utc)
         return moment.astimezone(timezone.utc)
+
+
+def _trace_evidence_ids(trace: dict) -> list[str]:
+    actions = trace.get("actions") or []
+    if not actions or not isinstance(actions[0], dict):
+        return []
+    return [str(value) for value in actions[0].get("evidence_span_ids", [])]

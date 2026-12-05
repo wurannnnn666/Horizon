@@ -213,6 +213,48 @@ def test_kol_scraper_preserves_metadata_shape_when_scores_are_missing(tmp_path) 
     assert items[0].metadata["source_platform"] == "douyin"
 
 
+def test_kol_scraper_exports_market_and_finer_trace_metadata(tmp_path) -> None:
+    db_path = tmp_path / "trace.sqlite"
+    _create_kol_db(db_path)
+    now = datetime(2026, 7, 5, 9, 30, tzinfo=timezone.utc)
+    conn = sqlite3.connect(db_path)
+    for name, declaration in (
+        ("review_status", "TEXT"),
+        ("price_at_post", "REAL"),
+        ("pct_chg_at_post", "REAL"),
+        ("snapshot_precision", "TEXT"),
+        ("intent_id", "TEXT"),
+        ("policy_id", "TEXT"),
+        ("trade_action_id", "TEXT"),
+        ("finer_trace_json", "TEXT"),
+    ):
+        conn.execute(f"ALTER TABLE kol_signals ADD COLUMN {name} {declaration}")
+    conn.commit()
+    _insert_signal(db_path, signal_id="trace-signal", published_at=now)
+    conn.execute(
+        """
+        UPDATE kol_signals
+        SET review_status = 'confirmed', price_at_post = 101.5,
+            pct_chg_at_post = 0.015, snapshot_precision = 'daily_close',
+            intent_id = 'intent-1', policy_id = 'policy-1',
+            trade_action_id = 'action-1',
+            finer_trace_json = '{"status":"complete","actions":[{"evidence_span_ids":["span-1"]}]}'
+        WHERE signal_id = 'trace-signal'
+        """
+    )
+    conn.commit()
+    conn.close()
+
+    scraper = KolScraper(KolConfig(db_path=str(db_path)), httpx.AsyncClient())
+    items = asyncio.run(scraper.fetch(now - timedelta(hours=1)))
+
+    assert len(items) == 1
+    assert items[0].metadata["price_at_post"] == 101.5
+    assert items[0].metadata["snapshot_precision"] == "daily_close"
+    assert items[0].metadata["intent_id"] == "intent-1"
+    assert items[0].metadata["evidence_span_ids"] == ["span-1"]
+
+
 def test_kol_scraper_returns_empty_when_disabled_or_missing_db(tmp_path) -> None:
     missing = tmp_path / "missing.sqlite"
 
