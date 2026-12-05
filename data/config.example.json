@@ -58,6 +58,36 @@
         "url": "https://lwn.net/headlines/full_text?key=${LWN_KEY}",
         "enabled": false,
         "category": "linux"
+      },
+      {
+        "name": "财联社电报",
+        "url": "http://127.0.0.1:8053/cls/telegraph",
+        "enabled": true,
+        "category": "财经快讯"
+      },
+      {
+        "name": "东方财富7x24",
+        "url": "http://127.0.0.1:8053/eastmoney/kuaixun",
+        "enabled": true,
+        "category": "财经快讯"
+      },
+      {
+        "name": "同花顺7x24",
+        "url": "http://127.0.0.1:8053/ths/kuaixun",
+        "enabled": true,
+        "category": "财经快讯"
+      },
+      {
+        "name": "金十快讯",
+        "url": "http://127.0.0.1:8053/jin10/flash",
+        "enabled": true,
+        "category": "财经快讯"
+      },
+      {
+        "name": "华尔街见闻快讯",
+        "url": "http://127.0.0.1:8053/wallstreetcn/live",
+        "enabled": true,
+        "category": "财经快讯"
       }
     ],
     "reddit": {

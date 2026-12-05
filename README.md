@@ -308,6 +308,12 @@ For Gemini, use `GOOGLE_API_KEY`:
 
 Any string value in `data/config.json` can reference environment variables with `${VAR_NAME}`. This is useful for values such as `ai.base_url`, private RSS feed URLs, webhook endpoints, or custom header templates.
 
+#### Chinese Finance Flash Feeds (Optional)
+
+The umbrella repository includes a pinned [China Finance RSS Bridge](https://github.com/yuxuan-made/china-finance-rss) submodule. On Windows, start it from the umbrella repository with `powershell -ExecutionPolicy Bypass -File scripts\start-finance-rss.ps1`, then copy `data/config.example.json` to `data/config.json` or merge its five `财经快讯` RSS entries into your existing configuration. The feeds cover CLS, Eastmoney, THS, Jin10, and Wallstreetcn. Horizon ingests them through its existing RSS scraper and applies its normal de-duplication, scoring, digest, and Obsidian output.
+
+The bridge caches upstream responses for 300 seconds by default, so updates are near-real-time, not exchange-grade live data. It listens on all interfaces as provided upstream; keep port 8053 on a trusted machine/network and do not expose it publicly. Check upstream availability at `http://127.0.0.1:8053/healthz?check=1`; stop it with `powershell -ExecutionPolicy Bypass -File scripts\stop-finance-rss.ps1`.
+
 For the full reference, see the [Configuration Guide](docs/configuration.md).
 
 ### 3. Run
